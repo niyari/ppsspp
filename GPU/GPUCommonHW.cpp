@@ -593,6 +593,10 @@ u32 GPUCommonHW::CheckGPUFeatures() const {
 		features |= GPU_USE_FRAGMENT_DEPTH_WRITE;
 	}
 
+	if (!draw_->GetShaderLanguageDesc().depthMinusOneToOne) {
+		features |= GPU_USE_ZERO_TO_ONE_DEPTH;
+	}
+
 	if (draw_->GetDeviceCaps().depthClampSupported) {
 		features |= GPU_USE_DEPTH_CLAMP;
 	}

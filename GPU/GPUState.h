@@ -480,7 +480,8 @@ enum : u32 {
 	GPU_USE_ANISOTROPY = FLAG_BIT(8),
 	GPU_USE_CLEAR_RAM_HACK = FLAG_BIT(9),
 	GPU_USE_FRAGMENT_DEPTH_WRITE = FLAG_BIT(10),  // gl_FragDepth. GLES 2 doesn't have it.
-	// Free bit: 11-12
+	GPU_USE_ZERO_TO_ONE_DEPTH = FLAG_BIT(11),  // Clip space Z goes from 0 to W, not from -W.
+	// Free bit: 12
 	GPU_USE_16BIT_FORMATS = FLAG_BIT(13),
 	GPU_USE_DEPTH_CLAMP = FLAG_BIT(14),
 	GPU_USE_SAMPLER_LOD_CONTROL = FLAG_BIT(15),
