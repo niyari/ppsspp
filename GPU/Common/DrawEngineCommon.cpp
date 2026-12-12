@@ -617,17 +617,22 @@ static bool TestBoundingBoxFast(const float *cullMatrix, const void *vdata, cons
 		flags |= ClipInfoFlags::SoftClipCull;
 	}
 
-	if (minProjZ == maxProjZ) {
+	const bool flatZ = minProjZ == maxProjZ;
+	if (flatZ) {
 		// Probably a 2D draw. Send it through software transform!
 		flags |= ClipInfoFlags::FlatZ | ClipInfoFlags::SoftClipCull;
 	}
 
 	if (needFragmentDepthClamp()) {
+		// A clip space Z of exactly 0 stays 0 when interpolated, so a flat draw on the limit isn't clipped, and doesn't
+		// need the fragment shader clamp, which is slow on big draws like skies (a tenth of Burnout Dominator's frame at
+		// 3x on a Mali-G57). Where the near plane is at -W, rounding can still put parts of it outside.
+		const bool flatInside = flatZ && gstate_c.Use(GPU_USE_ZERO_TO_ONE_DEPTH) && minProjZ >= 0 && maxProjZ <= 65535;
 		if (gstate_c.Use(GPU_USE_DEPTH_CLAMP)) {
 			if (minProjZ < 0 || maxProjZ > 65535) {
 				flags |= ClipInfoFlags::DepthClamp;
 			}
-		} else if (minVertexZ <= 0 || maxVertexZ >= 65535 || (clipsNear && (nearZ < 0 || nearZ > 65535))) {
+		} else if (!flatInside && (minVertexZ <= 0 || maxVertexZ >= 65535 || (clipsNear && (nearZ < 0 || nearZ > 65535)))) {
 			// Including vertices right on the limit (Puyo Puyo Fever 2's flat Z = 0 ground): hardware clamp keeps
 			// what rounding puts just outside, the clip without it doesn't. On the near plane, losing that is the
 			// near clip.
