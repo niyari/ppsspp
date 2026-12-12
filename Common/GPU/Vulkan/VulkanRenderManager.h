@@ -528,6 +528,11 @@ public:
 		return queueRunner_.HasBackbuffers();
 	}
 
+	// Turns off WANTS_SAMPLE_SHADING for every pipeline (Bugs::ADRENO_SAMPLE_SHADING_BROKEN).
+	void SetSampleShadingBroken(bool broken) {
+		sampleShadingBroken_ = broken;
+	}
+
 	void SetInflightFrames(int f) {
 		newInflightFrames_ = f < 1 || f > VulkanContext::MAX_INFLIGHT_FRAMES ? VulkanContext::MAX_INFLIGHT_FRAMES : f;
 	}
@@ -543,6 +548,10 @@ public:
 
 	std::string GetGpuProfileString() const {
 		return frameData_[vulkan_->GetCurFrame()].profile.profileSummary;
+	}
+
+	int GetCurrentPassDrawCount() const {
+		return curRenderStep_ && curRenderStep_->stepType == VKRStepType::RENDER ? curRenderStep_->render.numDraws : -1;
 	}
 
 	bool NeedsSwapchainRecreate() const {
@@ -606,6 +615,7 @@ private:
 	int curHeight_ = -1;
 
 	bool insideFrame_ = false;
+	bool sampleShadingBroken_ = false;
 	// probably doesn't need to be atomic.
 	std::atomic<bool> runCompileThread_{};
 
